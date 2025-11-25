@@ -1,0 +1,35 @@
+# Robots.txt for POCAPAY GO Landing Page
+# https://pocapay.com/robots.txt
+
+User-agent: *
+Allow: /
+
+# Allow all pages but disallow admin and API routes
+Disallow: /api/
+Disallow: /admin/
+Disallow: /_next/
+Disallow: /static/
+
+# Sitemap location
+Sitemap: https://pocapay.com/sitemap.xml
+
+# Crawl delay to be respectful to servers
+Crawl-delay: 1
+
+# Specific rules for different search engines
+
+# Google AdsBot
+User-agent: AdsBot-Google
+Allow: /
+
+# Bing Bot
+User-agent: bingbot
+Crawl-delay: 2
+
+# Baidu Bot
+User-agent: Baiduspider
+Crawl-delay: 3
+
+# Yandex Bot
+User-agent: YandexBot
+Crawl-delay: 2
