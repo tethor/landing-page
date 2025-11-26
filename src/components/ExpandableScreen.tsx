@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, MessageSquare, Send, Star, StarIcon } from "lucide-react";
+import { X } from "lucide-react";
 
 interface ExpandableScreenContextType {
   isExpanded: boolean;
@@ -50,14 +50,25 @@ function ExpandableScreen({
   React.useEffect(() => {
     if (lockScroll) {
       if (isExpanded) {
-        document.body.style.overflow = "hidden";
+        // Guardar la posición actual del scroll para evitar saltos en iOS
+        const scrollY = window.scrollY;
+        document.body.style.position = 'fixed';
+        document.body.style.top = `-${scrollY}px`;
+        document.body.style.width = '100%';
       } else {
-        document.body.style.overflow = "unset";
+        // Restaurar scroll
+        const scrollY = document.body.style.top;
+        document.body.style.position = '';
+        document.body.style.top = '';
+        document.body.style.width = '';
+        window.scrollTo(0, parseInt(scrollY || '0') * -1);
       }
     }
 
     return () => {
-      document.body.style.overflow = "unset";
+      document.body.style.position = '';
+      document.body.style.top = '';
+      document.body.style.width = '';
     };
   }, [isExpanded, lockScroll]);
 
@@ -106,10 +117,6 @@ function ExpandableScreenTrigger({ children, className }: ExpandableScreenTrigge
       layoutId={layoutId}
       style={{ borderRadius: triggerRadius }}
       className={className}
-      initial={{ opacity: 1 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.2 }}
       onClick={expand}
     >
       {children}
@@ -136,9 +143,7 @@ function ExpandableScreenContent({
 
   return (
     <motion.div
-      layoutId={layoutId}
-      style={{ borderRadius: contentRadius }}
-      className={`fixed inset-0 z-50 flex items-center justify-center p-4 ${className}`}
+      className={`fixed inset-0 z-[100] flex items-end sm:items-center justify-center sm:p-4 ${className}`}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -146,31 +151,31 @@ function ExpandableScreenContent({
     >
       {/* Fondo oscuro */}
       <motion.div
-        className="absolute inset-0 bg-black/50 backdrop-blur-sm"
+        className="absolute inset-0 bg-black/60 backdrop-blur-sm"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        transition={{ duration: animationDuration }}
         onClick={collapse}
       />
 
-      {/* Contenido */}
+      {/* Contenido - Bottom Sheet en móvil, Modal centrado en desktop */}
       <motion.div
-        layout
-        className="relative w-full max-w-md bg-background rounded-2xl shadow-2xl overflow-hidden"
+        layoutId={layoutId}
+        className="relative w-full max-w-md bg-background rounded-t-2xl sm:rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[85dvh] sm:max-h-[85vh]"
         style={{ borderRadius: contentRadius }}
-        initial={{ scale: 0.9, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        exit={{ scale: 0.9, opacity: 0 }}
+        initial={{ y: "100%" }}
+        animate={{ y: 0 }}
+        exit={{ y: "100%" }}
         transition={{
-          duration: animationDuration,
-          ease: "easeInOut"
+          type: "spring",
+          damping: 25,
+          stiffness: 300
         }}
       >
         {showCloseButton && (
           <button
             onClick={collapse}
-            className={`absolute top-4 right-4 z-10 p-2 rounded-full bg-muted hover:bg-muted/80 transition-all ${closeButtonClassName}`}
+            className={`absolute top-4 right-4 z-20 p-2 rounded-full bg-muted/50 hover:bg-muted transition-all ${closeButtonClassName}`}
           >
             <X className="h-5 w-5 text-muted-foreground" />
           </button>

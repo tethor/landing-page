@@ -100,53 +100,6 @@ export const SpotlightCard: React.FC<SpotlightCardProps> = ({
 };
 
 /**
- * Enhanced SpotlightCard with Audio Feedback
- */
-interface SpotlightCardWithAudioProps extends SpotlightCardProps {
-  /**
-   * Tipo de sonido a reproducir en hover
-   * @default 'hover'
-   */
-  soundType?: 'hover' | 'success' | 'click' | 'error';
-  /**
-   * Habilitar audio feedback
-   * @default true
-   */
-  enableAudio?: boolean;
-}
-
-export const SpotlightCardWithAudio: React.FC<SpotlightCardWithAudioProps> = ({
-  children,
-  soundType = 'hover',
-  enableAudio = true,
-  ...props
-}) => {
-  const playSound = React.useCallback(async () => {
-    if (!enableAudio) return;
-    try {
-      // Importar dinámicamente para evitar SSR issues
-      const { playSound: audioPlaySound } = await import('@/lib/audio');
-      audioPlaySound(soundType);
-    } catch (error) {
-      console.warn('Audio no disponible:', error);
-    }
-  }, [soundType, enableAudio]);
-
-  const handleMouseEnter = React.useCallback(() => {
-    playSound();
-  }, [playSound]);
-
-  return (
-    <SpotlightCard
-      {...props}
-      onMouseEnter={handleMouseEnter}
-    >
-      {children}
-    </SpotlightCard>
-  );
-};
-
-/**
  * Grid Container for SpotlightCards
  */
 interface SpotlightGridProps {
